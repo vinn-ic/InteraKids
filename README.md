@@ -1,6 +1,6 @@
 # InteraKids
 
-InteraKids é um aplicativo infantil feito para crianças em fase de alfabetização.
+InteraKids é um aplicativo feito para crianças em fase de alfabetização.
 Ele associa imagens de animais a áudios em português, inglês e ao som do próprio animal.
 A ideia é aprender brincando, com toques na tela e estímulos sonoros.
 
