@@ -1,179 +1,201 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import * as Speech from "expo-speech";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function MathScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+  const speak = () => {
+    var VoiSnl;
+    if (snl === "-") VoiSnl = "menos";
+    if (snl === "+") VoiSnl = "mais";
+    const thingToSay = num1 + " " + VoiSnl + " " + num2 + " = a " + res;
+    console.log(thingToSay);
+    Speech.speak(thingToSay);
   };
-  const theme = useTheme();
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
+  const [num1, setNum1] = useState("0");
+  const [snl, setSnl] = useState(" ");
+  const [num2, setNum2] = useState("0");
+  const [res, setRes] = useState(0);
+
+  const addNum1 = (number: number) => {
+    setNum1(number);
+  };
+  const addSnl = (snlN: string) => {
+    setSnl(snlN);
+  };
+  const addNum2 = (number2: number) => {
+    setNum2(number2);
+  };
+
+  useEffect(() => {
+    if (snl === "+") {
+      setRes(Number(num1) + Number(num2));
+    } else if (snl === "-") {
+      setRes(Number(num1) - Number(num2));
+    }
   });
 
+  const tecNum1 = [
+    [1, 2, 3, 4, 5],
+    [6, 7, 8, 9, 10],
+  ];
+
+  const tecSnl = [["+", "-"]];
+
+  const tecNum2 = [
+    [1, 2, 3, 4, 5],
+    [6, 7, 8, 9, 10],
+  ];
+
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Math</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <>
+      <View style={styles.areaVisorTexto}>
+        <Text style={styles.visorTexto} numberOfLines={1} adjustsFontSizeToFit>
+          {num1 === "" ? "0" : num1}
+        </Text>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+        <Text style={styles.visorTexto} numberOfLines={1} adjustsFontSizeToFit>
+          {snl === "" ? " " : snl}
+        </Text>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/math.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+        <Text style={styles.visorTexto} numberOfLines={1} adjustsFontSizeToFit>
+          {num2 === "" ? "0" : num2}
+        </Text>
 
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                //source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
+        <Text style={styles.visorTexto}>= {res}</Text>
+      </View>
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+      <View style={styles.tecladoContainer}>
+        {tecNum1.map((linha, indexLinha) => (
+          <View key={indexLinha} style={styles.linha}>
+            {linha.map((tecla) => {
+              return (
+                <TouchableOpacity
+                  key={tecla}
+                  style={[styles.botao]}
+                  activeOpacity={0.7}
+                  onPress={() => addNum1(tecla)}
+                >
+                  <Text style={[styles.textoBotao]}>{tecla}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </View>
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+      <View style={styles.tecladoContainer}>
+        {tecSnl.map((linha, indexLinha) => (
+          <View key={indexLinha} style={styles.linha}>
+            {linha.map((tecla) => {
+              return (
+                <TouchableOpacity
+                  key={tecla}
+                  style={[styles.botao]}
+                  activeOpacity={0.7}
+                  onPress={() => addSnl(tecla)}
+                >
+                  <Text style={[styles.textoBotao]}>{tecla}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </View>
 
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+      <View style={styles.tecladoContainer}>
+        {tecNum2.map((linha, indexLinha) => (
+          <View key={indexLinha} style={styles.linha}>
+            {linha.map((tecla) => {
+              return (
+                <TouchableOpacity
+                  key={tecla}
+                  style={[styles.botao]}
+                  activeOpacity={0.7}
+                  onPress={() => addNum2(tecla)}
+                >
+                  <Text style={[styles.textoBotao]}>{tecla}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.linha}>
+        <TouchableOpacity style={styles.botaoPlus} onPress={() => speak()}>
+          <Text style={styles.textoBotao}>🔊</Text>
+        </TouchableOpacity>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
   container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
+    flex: 1,
+    backgroundColor: "#121212",
+    justifyContent: "space-between",
+    padding: 20,
   },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+  visorContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    paddingHorizontal: 16,
+    paddingBottom: 30,
+    borderBottomWidth: 1,
+    borderBottomColor: "#2C2C2C",
   },
-  centerText: {
-    textAlign: 'center',
+  visorTexto: {
+    color: "#FFFFFF",
+    fontSize: 64,
+    fontWeight: "300",
   },
-  pressed: {
-    opacity: 0.7,
+  areaVisorTexto: {
+    flex: 10,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 10,
   },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
+  tecladoContainer: {
+    paddingTop: 20,
+    gap: 14,
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+  linha: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 14,
   },
-  collapsibleContent: {
-    alignItems: 'center',
+  botao: {
+    flex: 1,
+    aspectRatio: 1.2, // Deixa os botões proporcionais em qualquer tela
+    backgroundColor: "#242424",
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
+  botaoPlus: {
+    backgroundColor: "#242424",
+    borderRadius: 16,
+    padding: 40,
+    margin: 10,
     width: 100,
-    height: 100,
-    alignSelf: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  botaoAcao: {
+    backgroundColor: "#332222",
+  },
+  textoBotao: {
+    color: "#FFFFFF",
+    fontSize: 32,
+    fontWeight: "500",
+  },
+  textoBotaoAcao: {
+    color: "#FF6B6B",
+    fontSize: 28,
   },
 });
